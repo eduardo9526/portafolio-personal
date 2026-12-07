@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  globalIgnores(['dist', 'coverage', 'karma.conf.cjs']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -20,6 +20,6 @@ export default defineConfig([
   },
   {
     files: ['src/tests/**'],
-    languageOptions: { globals: globals.vitest },
+    languageOptions: { globals: globals.jasmine },
   },
 ])

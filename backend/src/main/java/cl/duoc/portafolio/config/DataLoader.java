@@ -73,7 +73,7 @@ public class DataLoader {
         p.setDescripcion(descripcion);
         p.setTecnologias(tecnologias);
         p.setImagen(imagen);
-        p.setLink("https://github.com/Benjamin-Tapia");
+        p.setLink("https://github.com");
         return p;
     }
 }

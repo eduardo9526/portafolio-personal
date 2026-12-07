@@ -65,7 +65,8 @@ async function escribir(locator, texto) {
 
 async function main() {
   mkdirSync('videos', { recursive: true });
-  const browser = await chromium.launch({ headless: false, slowMo: 120 });
+  // PW_CHANNEL=chrome usa el Google Chrome instalado (sin descargar Chromium)
+  const browser = await chromium.launch({ headless: false, slowMo: 120, channel: process.env.PW_CHANNEL });
   const context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
     recordVideo: { dir: 'videos', size: { width: 1280, height: 720 } },
@@ -159,7 +160,7 @@ async function main() {
   await page.getByRole('link', { name: '+ Nueva noticia' }).click();
   await subtitulo(page, '10. CREATE: POST /api/noticias');
   await escribir(page.getByLabel('Título'), 'Noticia creada en la demo');
-  await page.getByLabel('Categoría').selectOption('Cultura');
+  await page.getByLabel('Categoría').fill('Cultura'); // ahora es un input con sugerencias (datalist)
   await escribir(page.getByLabel('Contenido'), 'Esta noticia se creó desde el frontend y quedó guardada en MySQL (Laragon).');
   await page.getByRole('button', { name: 'Guardar noticia' }).click();
   await page.waitForURL(/#\/admin$/);

@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../auth/AuthProvider';
@@ -23,24 +22,24 @@ function renderEn(ruta) {
 describe('ProtectedRoute (restricciones por rol)', () => {
   it('sin sesión redirige a /login', () => {
     renderEn('/admin');
-    expect(screen.getByText('Página login')).toBeInTheDocument();
+    expect(screen.queryByText('Página login')).not.toBeNull();
   });
 
   it('un USER no puede entrar al panel admin', () => {
     guardarSesionFalsa('USER');
     renderEn('/admin');
-    expect(screen.getByText('Página 403')).toBeInTheDocument();
+    expect(screen.queryByText('Página 403')).not.toBeNull();
   });
 
   it('un USER sí puede entrar a Mi cuenta', () => {
     guardarSesionFalsa('USER');
     renderEn('/mi-cuenta');
-    expect(screen.getByText('Mi cuenta')).toBeInTheDocument();
+    expect(screen.queryByText('Mi cuenta')).not.toBeNull();
   });
 
   it('un ADMIN entra al panel admin', () => {
     guardarSesionFalsa('ADMIN');
     renderEn('/admin');
-    expect(screen.getByText('Panel admin')).toBeInTheDocument();
+    expect(screen.queryByText('Panel admin')).not.toBeNull();
   });
 });

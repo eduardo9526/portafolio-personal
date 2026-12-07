@@ -7,7 +7,7 @@ portafolio-fullstack/
 ├── backend/     → API REST Spring Boot 3 (Java 17) + JPA + MySQL + JWT + Swagger
 ├── frontend/    → React 19 + Vite + React-Bootstrap + axios (consume la API)
 ├── database/    → portafolio.sql (script para Laragon / HeidiSQL)
-└── docs/        → GUIA_PRESENTACION.md (qué explicar por cada indicador + guion del video)
+└── docs/        → ERS, manual de usuario, cobertura de testing, APIs, integración y guía de presentación
 ```
 
 ## Arquitectura y flujo de datos
@@ -18,7 +18,7 @@ portafolio-fullstack/
        |                     JSON                                |  Controller → Service → Repository (JPA)
        +---------------------------------------------------------+
                                                                  v
-                                                     [ MySQL Laragon (3306) · portafolio_db ]
+                                                     [ MySQL Laragon (3308) · portafolio_db ]
 ```
 
 ## Requisitos
@@ -40,21 +40,46 @@ portafolio-fullstack/
 
 ## 2. Backend
 
+### Clave JWT (obligatoria, una sola vez)
+
+El backend firma los tokens con la variable de entorno `JWT_SECRET` (mínimo 32 caracteres).
+**No tiene valor por defecto**: si falta, el backend no arranca y muestra cómo configurarla.
+
+En Windows (PowerShell o CMD), una sola vez por cuenta:
+
+```powershell
+setx JWT_SECRET "escribe-aqui-una-clave-larga-y-aleatoria-de-32-o-mas-caracteres"
+```
+
+Luego **cierra y abre** la terminal (o IntelliJ) para que tome la variable. Para generar una clave aleatoria:
+
+```powershell
+[Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+```
+
+Solo para la terminal actual: `$env:JWT_SECRET = "..."` (PowerShell) o `set JWT_SECRET=...` (CMD).
+En IntelliJ: *Run → Edit Configurations → Environment variables*.
+
+### Ejecutar
+
 ```bash
 cd backend
 mvn spring-boot:run
 ```
 
+O doble clic en `1-iniciar-backend.bat` (busca Java y Maven y verifica `JWT_SECRET`).
+
 - API: http://localhost:8080/api
 - **Swagger:** http://localhost:8080/swagger-ui.html
-- Al iniciar se crean los usuarios de prueba:
+- Al iniciar se crean los usuarios de prueba (ya **no** se muestran en la pantalla de login):
 
 | Usuario | Clave | Rol |
 |---|---|---|
 | admin | 1234 | ADMIN |
 | user | 1234 | USER |
 
-Pruebas automáticas (usan H2 en memoria, no requieren Laragon): `mvn test`
+Pruebas automáticas: `mvn test` (JUnit + MockMvc). Usan H2 en memoria y una clave JWT de prueba
+(`backend/src/test/resources/config/application.properties`), así que **no** requieren Laragon ni `JWT_SECRET`.
 
 ## 3. Frontend
 
@@ -64,7 +89,18 @@ npm install
 npm run dev
 ```
 
-Abre http://localhost:5173 . Pruebas: `npm test`.
+Abre http://localhost:5173 .
+
+### Pruebas del frontend (Jasmine + Karma)
+
+```bash
+cd frontend
+npm test
+```
+
+Karma abre Chrome sin ventana (ChromeHeadless), ejecuta las pruebas Jasmine de `src/tests/*.spec.js(x)`
+y genera el reporte de cobertura en `frontend/coverage/html/index.html`. Requiere Google Chrome instalado
+(si está en otra ruta, define `CHROME_BIN`). Detalle de cifras en `docs/COBERTURA_TESTING.md`.
 
 ### Grabar el video de demostración (automático, sin audio)
 

@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../auth/AuthProvider';
@@ -17,22 +16,22 @@ const renderNavbar = () =>
 describe('CustomNavbar (menú según rol)', () => {
   it('visitante ve Iniciar sesión y no ve Panel Admin', () => {
     renderNavbar();
-    expect(screen.getByText('Iniciar sesión')).toBeInTheDocument();
-    expect(screen.queryByText('Panel Admin')).not.toBeInTheDocument();
+    expect(screen.queryByText('Iniciar sesión')).not.toBeNull();
+    expect(screen.queryByText('Panel Admin')).toBeNull();
   });
 
   it('USER ve Mi cuenta pero no Panel Admin', () => {
     guardarSesionFalsa('USER');
     renderNavbar();
-    expect(screen.getByText('Mi cuenta')).toBeInTheDocument();
-    expect(screen.queryByText('Panel Admin')).not.toBeInTheDocument();
-    expect(screen.getByTestId('badge-rol')).toHaveTextContent('USER');
+    expect(screen.queryByText('Mi cuenta')).not.toBeNull();
+    expect(screen.queryByText('Panel Admin')).toBeNull();
+    expect(screen.getByTestId('badge-rol').textContent).toContain('USER');
   });
 
   it('ADMIN ve Panel Admin', () => {
     guardarSesionFalsa('ADMIN');
     renderNavbar();
-    expect(screen.getByText('Panel Admin')).toBeInTheDocument();
-    expect(screen.getByTestId('badge-rol')).toHaveTextContent('ADMIN');
+    expect(screen.queryByText('Panel Admin')).not.toBeNull();
+    expect(screen.getByTestId('badge-rol').textContent).toContain('ADMIN');
   });
 });

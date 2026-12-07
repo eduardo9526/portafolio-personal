@@ -24,36 +24,36 @@ function DetalleNoticia() {
   }, [id]);
 
   return (
-    <div className="container py-4">
+    <section className="container py-4">
       <nav aria-label="breadcrumb">
         <ol className="breadcrumb">
           <li className="breadcrumb-item"><Link to="/">Inicio</Link></li>
           <li className="breadcrumb-item"><Link to="/categorias">Noticias</Link></li>
-          {noticia && <li className="breadcrumb-item active">{noticia.titulo}</li>}
+          {noticia && <li className="breadcrumb-item active" aria-current="page">{noticia.titulo}</li>}
         </ol>
       </nav>
 
       <Estado cargando={cargando} error={error}>
         {noticia && (
-          <div className="card shadow-sm p-4">
+          <article className="card shadow-sm p-4">
             <span className="badge bg-primary mb-2 align-self-start">{noticia.categoria}</span>
             <h1 className="mb-3">{noticia.titulo}</h1>
             <p className="text-muted">
-              Publicado el {noticia.fecha}
+              Publicado el <time dateTime={noticia.fecha}>{noticia.fecha}</time>
               {noticia.autor && <> por <strong>{noticia.autor}</strong></>}
             </p>
             <hr />
-            <p className="lead" style={{ whiteSpace: 'pre-line' }}>{noticia.contenido}</p>
+            <p className="lead texto-multilinea">{noticia.contenido}</p>
             <div className="d-flex gap-2 mt-3">
               <Link to="/categorias" className="btn btn-secondary">Volver a noticias</Link>
               <SoloRol roles={['ADMIN']}>
                 <Link to={`/admin/noticias/${noticia.id}/editar`} className="btn btn-warning">Editar</Link>
               </SoloRol>
             </div>
-          </div>
+          </article>
         )}
       </Estado>
-    </div>
+    </section>
   );
 }
 

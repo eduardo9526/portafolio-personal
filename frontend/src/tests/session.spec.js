@@ -1,11 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import { SESSION_KEY, decodeJwt, isTokenExpired, loadSession, saveSession } from '../auth/session';
 import { crearTokenFalso } from './helpers';
 
 describe('session (gestión de sesión en el navegador)', () => {
   it('decodifica el payload del JWT', () => {
     const token = crearTokenFalso({ sub: 'user', rol: 'USER' });
-    expect(decodeJwt(token)).toMatchObject({ sub: 'user', rol: 'USER' });
+    expect(decodeJwt(token)).toEqual(jasmine.objectContaining({ sub: 'user', rol: 'USER' }));
   });
 
   it('devuelve null con un token mal formado', () => {

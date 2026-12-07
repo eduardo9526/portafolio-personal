@@ -27,8 +27,11 @@ function App() {
     <AuthProvider>
       <Router>
         <div className="d-flex flex-column min-vh-100">
-          <CustomNavbar nombreSitio={`Portafolio de ${SITIO.nombre.split(' ')[0]}`} />
-          <div className="flex-grow-1">
+          <header>
+            <CustomNavbar nombreSitio={SITIO.titulo} />
+          </header>
+          {/* <main>: contenido principal de cada página */}
+          <main id="contenido" className="flex-grow-1">
             <Routes>
               <Route path="/" element={<Inicio />} />
               <Route path="/categorias" element={<Categorias />} />
@@ -59,8 +62,8 @@ function App() {
 
               <Route path="*" element={<NoEncontrado />} />
             </Routes>
-          </div>
-          <Footer nombre={SITIO.nombre} github={SITIO.github} />
+          </main>
+          <Footer nombre={SITIO.nombre} descripcion={SITIO.descripcion} github={SITIO.github} />
         </div>
       </Router>
     </AuthProvider>

@@ -1,17 +1,150 @@
+/* =========================================================================
+   Hoja de estilos propia del portafolio (se carga después de Bootstrap en main.jsx).
+   Bootstrap da la grilla y los componentes; aquí van los colores, tipografía y
+   detalles visuales propios del sitio. Sin estilos en línea en los componentes.
+   ========================================================================= */
+
+/* ---------- Variables (colores y medidas reutilizables) ---------- */
+:root {
+  --color-primario: #1e4fd8;
+  --color-primario-oscuro: #14348f;
+  --color-acento: #f5b301;
+  --color-texto: #1f2937;
+  --color-fondo-suave: #f4f6fb;
+  --color-pie: #111827;
+  --radio: 0.75rem;
+  --sombra-hover: 0 0.75rem 1.5rem rgba(17, 24, 39, 0.12);
+  --transicion: 0.2s ease;
+}
+
+/* ---------- Base ---------- */
 body {
   margin: 0;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--color-texto);
   background: #fff;
+  line-height: 1.6;
 }
 
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+/* Foco visible para quien navega con teclado (accesibilidad) */
+a:focus-visible,
+button:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+/* ---------- Navegación ---------- */
 .navbar .nav-link.active {
   font-weight: 600;
+  color: #fff;
+  border-bottom: 2px solid var(--color-acento);
 }
 
+/* ---------- Portada (sección de introducción) ---------- */
+.seccion-hero {
+  background: linear-gradient(135deg, var(--color-primario) 0%, var(--color-primario-oscuro) 100%);
+}
+
+/* Foto de perfil redonda (antes: style={{ width: 160, height: 160, objectFit: 'cover' }}) */
+.foto-perfil {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+}
+
+/* ---------- Tarjetas ---------- */
 .card {
-  transition: box-shadow 0.2s ease;
+  border-radius: var(--radio);
+  transition: box-shadow var(--transicion), transform var(--transicion);
 }
 
 .card:hover {
-  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+  box-shadow: var(--sombra-hover) !important;
+  transform: translateY(-2px);
+}
+
+/* Imagen de cada proyecto (antes: style={{ height: 200, objectFit: 'cover' }}) */
+.imagen-proyecto {
+  height: 200px;
+  object-fit: cover;
+}
+
+/* Respeta los saltos de línea del texto escrito por el usuario (antes: whiteSpace: 'pre-line') */
+.texto-multilinea {
+  white-space: pre-line;
+}
+
+/* Ícono grande de la página 403 (antes: style={{ fontSize: '4rem' }}) */
+.icono-grande {
+  font-size: 4rem;
+}
+
+/* Columna del selector de rol en el panel admin (antes: style={{ maxWidth: 140 }}) */
+.columna-rol {
+  max-width: 140px;
+}
+
+/* Ancho máximo de los formularios del panel admin (antes: style={{ maxWidth: 800 }}) */
+.contenedor-formulario {
+  max-width: 800px;
+}
+
+/* Video embebido: no más ancho que 900px en pantallas grandes */
+.contenedor-video {
+  max-width: 900px;
+}
+
+/* ---------- Formularios ---------- */
+.form-label {
+  font-weight: 500;
+}
+
+/* ---------- Pie de página ---------- */
+.pie-pagina {
+  background: var(--color-pie);
+}
+
+.enlace-pie {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+}
+
+.enlace-pie:hover,
+.enlace-pie:focus {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* ---------- Responsividad ---------- */
+/* Celulares (menos de 576px): títulos y foto más pequeños, botones a todo el ancho */
+@media (max-width: 575.98px) {
+  .seccion-hero .display-5 {
+    font-size: 2rem;
+  }
+
+  .foto-perfil {
+    width: 120px;
+    height: 120px;
+  }
+
+  .imagen-proyecto {
+    height: 160px;
+  }
+}
+
+/* Si el usuario pidió menos animaciones en su sistema, se desactivan */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card:hover {
+    transition: none;
+    transform: none;
+  }
 }

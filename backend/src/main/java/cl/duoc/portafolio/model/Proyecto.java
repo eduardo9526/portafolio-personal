@@ -2,6 +2,7 @@ package cl.duoc.portafolio.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
@@ -15,24 +16,26 @@ public class Proyecto {
     private Long id;
 
     @NotBlank(message = "el título es obligatorio")
-    @Size(max = 150)
+    @Size(min = 3, max = 150, message = "debe tener entre 3 y 150 caracteres")
     @Column(nullable = false, length = 150)
     private String titulo;
 
-    @Size(max = 2000)
+    @Size(max = 2000, message = "máximo 2000 caracteres")
     @Column(length = 2000)
     private String descripcion;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "proyecto_tecnologias", joinColumns = @JoinColumn(name = "proyecto_id"))
     @Column(name = "tecnologia", length = 50)
-    private List<String> tecnologias = new ArrayList<>();
+    private List<@Size(max = 50, message = "cada tecnología puede tener máximo 50 caracteres") String> tecnologias = new ArrayList<>();
 
-    @Size(max = 1000)
+    @Size(max = 1000, message = "máximo 1000 caracteres")
+    @Pattern(regexp = "^$|^https?://\\S+$", message = "debe comenzar con http:// o https://")
     @Column(length = 1000)
     private String imagen;
 
-    @Size(max = 1000)
+    @Size(max = 1000, message = "máximo 1000 caracteres")
+    @Pattern(regexp = "^$|^https?://\\S+$", message = "debe comenzar con http:// o https://")
     @Column(length = 1000)
     private String link;
 

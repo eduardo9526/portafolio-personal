@@ -22,24 +22,25 @@ export function Proyectos({ titulo = 'Mis Proyectos', colorBadge = 'secondary' }
   }, []);
 
   return (
-    <section id="proyectos" className="py-5 bg-light">
+    <section id="proyectos" className="py-5 bg-light" aria-labelledby="titulo-proyectos">
       <Container>
-        <h2 className="text-center mb-5 fw-bold">{titulo}</h2>
+        <h2 id="titulo-proyectos" className="text-center mb-5 fw-bold">{titulo}</h2>
         <Estado cargando={cargando} error={error}>
           <Row className="g-4">
             {proyectos.map((p) => (
-              <Col key={p.id} md={4}>
-                <Card className="h-100 shadow-sm border-0">
+              <Col key={p.id} sm={6} lg={4}>
+                <Card as="article" className="h-100 shadow-sm border-0">
                   {p.imagen && (
                     <Card.Img
                       variant="top"
                       src={p.imagen}
                       alt={`Imagen del proyecto ${p.titulo}`}
-                      style={{ height: '200px', objectFit: 'cover' }}
+                      className="imagen-proyecto"
+                      loading="lazy"
                     />
                   )}
                   <Card.Body className="d-flex flex-column">
-                    <Card.Title className="fw-bold">{p.titulo}</Card.Title>
+                    <Card.Title as="h3" className="fw-bold h5">{p.titulo}</Card.Title>
                     <Card.Text className="text-secondary flex-grow-1">{p.descripcion}</Card.Text>
                     <div className="mb-3">
                       {p.tecnologias.map((tech) => (

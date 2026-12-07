@@ -15,16 +15,16 @@ public class Noticia {
     private Long id;
 
     @NotBlank(message = "el título es obligatorio")
-    @Size(max = 150, message = "máximo 150 caracteres")
+    @Size(min = 5, max = 150, message = "debe tener entre 5 y 150 caracteres")
     @Column(nullable = false, length = 150)
     private String titulo;
 
     @NotBlank(message = "el contenido es obligatorio")
-    @Size(max = 4000, message = "máximo 4000 caracteres")
+    @Size(min = 10, max = 4000, message = "debe tener entre 10 y 4000 caracteres")
     @Column(nullable = false, length = 4000)
     private String contenido;
 
-    @Size(max = 50)
+    @Size(max = 50, message = "máximo 50 caracteres")
     @Column(length = 50)
     private String categoria = "General";
 

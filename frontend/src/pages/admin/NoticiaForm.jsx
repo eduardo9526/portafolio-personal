@@ -3,18 +3,25 @@ import { Alert, Button, Form } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { noticiasService } from '../../services';
 import Estado from '../../components/Estado';
+import { useFormulario } from '../../hooks/useFormulario';
+import { LIMITES, validarNoticia } from '../../utils/validaciones';
 
-const CATEGORIAS = ['Tecnología', 'Deportes', 'Cultura', 'General'];
+// Categorías sugeridas en el <datalist> (el ADMIN también puede escribir una nueva)
+const CATEGORIAS_SUGERIDAS = ['Tecnología', 'Deportes', 'Cultura', 'General'];
 
 /**
  * Crear (POST /api/noticias) o editar (PUT /api/noticias/{id}) una noticia. Solo ADMIN.
  * La fecha y el autor NO se envían: los asigna el backend.
+ * Validación en JS: título, categoría y contenido con largo mínimo y máximo.
  */
 function NoticiaForm() {
   const { id } = useParams();
   const editando = Boolean(id);
   const navigate = useNavigate();
-  const [form, setForm] = useState({ titulo: '', contenido: '', categoria: 'Tecnología' });
+  const { valores, setValores, errores, cambiar, validarTodo } = useFormulario(
+    { titulo: '', contenido: '', categoria: 'Tecnología' },
+    validarNoticia,
+  );
   const [cargando, setCargando] = useState(editando);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -23,20 +30,20 @@ function NoticiaForm() {
     if (!editando) return;
     noticiasService
       .obtener(id)
-      .then((n) => setForm({ titulo: n.titulo, contenido: n.contenido, categoria: n.categoria || 'General' }))
+      .then((n) => setValores({ titulo: n.titulo, contenido: n.contenido, categoria: n.categoria || 'General' }))
       .catch((e) => setError(e.message))
       .finally(() => setCargando(false));
-  }, [id, editando]);
-
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  }, [id, editando, setValores]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setEnviando(true);
     setError('');
+    if (!validarTodo()) return;
+    setEnviando(true);
+    const datos = { titulo: valores.titulo.trim(), contenido: valores.contenido.trim(), categoria: valores.categoria.trim() };
     try {
-      if (editando) await noticiasService.actualizar(id, form);
-      else await noticiasService.crear(form);
+      if (editando) await noticiasService.actualizar(id, datos);
+      else await noticiasService.crear(datos);
       navigate('/admin');
     } catch (err) {
       setError(err.message);
@@ -45,24 +52,38 @@ function NoticiaForm() {
   };
 
   return (
-    <div className="container py-4" style={{ maxWidth: 800 }}>
-      <h2>{editando ? 'Editar noticia' : 'Crear nueva noticia'}</h2>
+    <section className="container py-4 contenedor-formulario" aria-labelledby="titulo-noticia-form">
+      <h1 id="titulo-noticia-form" className="h2">{editando ? 'Editar noticia' : 'Crear nueva noticia'}</h1>
       <Estado cargando={cargando}>
         {error && <Alert variant="danger">{error}</Alert>}
-        <Form onSubmit={handleSubmit}>
+        <Form noValidate onSubmit={handleSubmit}>
           <Form.Group className="mb-3" controlId="noticia-titulo">
             <Form.Label>Título</Form.Label>
-            <Form.Control name="titulo" value={form.titulo} onChange={handleChange} maxLength={150} required />
+            <Form.Control name="titulo" value={valores.titulo} onChange={cambiar} maxLength={LIMITES.tituloNoticia.max}
+              required autoComplete="off" placeholder="Ej: Terminé mi certificación en React"
+              isInvalid={Boolean(errores.titulo)} aria-describedby="noticia-titulo-error" />
+            <Form.Control.Feedback type="invalid" id="noticia-titulo-error">{errores.titulo}</Form.Control.Feedback>
           </Form.Group>
           <Form.Group className="mb-3" controlId="noticia-categoria">
             <Form.Label>Categoría</Form.Label>
-            <Form.Select name="categoria" value={form.categoria} onChange={handleChange}>
-              {[...new Set([...CATEGORIAS, form.categoria])].map((c) => <option key={c} value={c}>{c}</option>)}
-            </Form.Select>
+            <Form.Control name="categoria" value={valores.categoria} onChange={cambiar} list="noticia-categorias"
+              maxLength={LIMITES.categoria.max} required autoComplete="off"
+              isInvalid={Boolean(errores.categoria)} aria-describedby="noticia-categoria-ayuda noticia-categoria-error" />
+            <datalist id="noticia-categorias">
+              {CATEGORIAS_SUGERIDAS.map((c) => <option key={c} value={c} />)}
+            </datalist>
+            <Form.Control.Feedback type="invalid" id="noticia-categoria-error">{errores.categoria}</Form.Control.Feedback>
+            <Form.Text id="noticia-categoria-ayuda">Elige una sugerida o escribe una nueva.</Form.Text>
           </Form.Group>
           <Form.Group className="mb-3" controlId="noticia-contenido">
             <Form.Label>Contenido</Form.Label>
-            <Form.Control as="textarea" rows={6} name="contenido" value={form.contenido} onChange={handleChange} maxLength={4000} required />
+            <Form.Control as="textarea" rows={6} name="contenido" value={valores.contenido} onChange={cambiar}
+              maxLength={LIMITES.contenidoNoticia.max} required
+              isInvalid={Boolean(errores.contenido)} aria-describedby="noticia-contenido-ayuda noticia-contenido-error" />
+            <Form.Control.Feedback type="invalid" id="noticia-contenido-error">{errores.contenido}</Form.Control.Feedback>
+            <Form.Text id="noticia-contenido-ayuda">
+              Mínimo {LIMITES.contenidoNoticia.min} caracteres ({valores.contenido.length}/{LIMITES.contenidoNoticia.max}).
+            </Form.Text>
           </Form.Group>
           <div className="d-flex gap-2">
             <Button type="submit" variant="success" disabled={enviando}>
@@ -72,7 +93,7 @@ function NoticiaForm() {
           </div>
         </Form>
       </Estado>
-    </div>
+    </section>
   );
 }
 

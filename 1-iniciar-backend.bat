@@ -22,6 +22,18 @@ if not defined MVN (
   exit /b 1
 )
 
+rem --- Clave para firmar los JWT: ya no tiene valor por defecto en el codigo ---
+if not defined JWT_SECRET (
+  echo.
+  echo [ERROR] Falta la variable de entorno JWT_SECRET ^(minimo 32 caracteres^).
+  echo Configurala UNA sola vez en esta cuenta de Windows con:
+  echo     setx JWT_SECRET "una-clave-larga-y-aleatoria-de-32-o-mas-caracteres"
+  echo Luego cierra esta ventana y vuelve a ejecutar 1-iniciar-backend.bat
+  echo ^(Las pruebas con 3-ejecutar-pruebas.bat no la necesitan: usan una clave de prueba.^)
+  pause
+  exit /b 1
+)
+
 echo.
 echo Usando Maven: %MVN%
 echo Asegurate de que Laragon este iniciado (MySQL en verde).

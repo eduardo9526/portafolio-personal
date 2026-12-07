@@ -30,7 +30,8 @@ async function ir(page, ruta) {
 }
 
 async function main() {
-  const browser = await chromium.launch();
+  // PW_CHANNEL=chrome usa el Google Chrome instalado (sin descargar Chromium)
+  const browser = await chromium.launch({ channel: process.env.PW_CHANNEL });
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale: 'es-CL' });
   page.on('dialog', (d) => d.accept());
   paginaActual = page;
@@ -124,7 +125,7 @@ async function main() {
 
   await page.getByRole('link', { name: '+ Nueva noticia' }).click();
   await page.getByLabel('Título').fill('Noticia de ejemplo del manual');
-  await page.getByLabel('Categoría').selectOption('Cultura');
+  await page.getByLabel('Categoría').fill('Cultura'); // ahora es un input con sugerencias (datalist)
   await page.getByLabel('Contenido').fill('Esta noticia se creó desde el Panel de Administración y se guardó en MySQL.');
   await foto(page, 'admin-crear-noticia');
   await page.getByRole('button', { name: 'Guardar noticia' }).click();

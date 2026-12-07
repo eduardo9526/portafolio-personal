@@ -1,105 +1,142 @@
-# Guía para la Presentación N° 3 y el video
+# Guía para la Evaluación Final Transversal (DSY1104)
 
-Qué mostrar y qué decir en cada indicador, con los archivos exactos del proyecto.
+Qué mostrar y qué decir en cada indicador de la pauta de la EFT, con los archivos exactos del proyecto.
+La presentación es en modalidad **defensa**: el docente pregunta y hay que justificar con lenguaje técnico.
+
+| Indicador (encargo / presentación) | Peso encargo | Peso presentación |
+|---|:-:|:-:|
+| IE1.1.1 / IE1.1.2 · HTML y CSS | 4% | 5% |
+| IE1.2.1 / IE1.2.2 · Validación de formularios en JS | 4% | 5% |
+| IE1.3.1 / IE1.3.2 · Repositorio colaborativo | 5% | 7% |
+| IE2.1.1 / IE2.1.2 · Frontend React y responsividad | 6% | 9% |
+| IE2.3.1 / IE2.3.2 · Proceso de testeo (Jasmine y Karma) | 5% | 7% |
+| IE3.1.1 / IE3.1.2 · Backend con base de datos | 6% | 10% |
+| IE3.2.1 / IE3.2.2 · Integración REST (CRUD) | 6% | 9% |
+| IE3.3.1 / IE3.3.2 · Autenticación, roles y JWT | 4% | 8% |
+
+Antes de empezar: Laragon iniciado, `JWT_SECRET` configurada (ver README), backend (`1-iniciar-backend.bat`)
+y frontend (`2-iniciar-frontend.bat`) corriendo.
 
 ---
 
-## IE3.1.2 · Backend conectado a BD, lógica de negocio y modelos (12%)
+## IE1.1 · Contenido web con HTML5 y CSS actual
+
+**Mostrar:** `frontend/src/App.jsx`, `frontend/src/pages/Inicio.jsx`, `frontend/src/components/Footer.jsx`,
+`frontend/src/components/VideoPresentacion.jsx`, `frontend/src/index.css`. En el navegador: F12 → Elements.
+
+**Explicar:**
+- Estructura semántica: `<header>` (menú), `<nav>` (menú, filtro de categorías y enlaces del pie), `<main>` (contenido de cada página),
+  `<section>` (cada bloque con su título), `<article>` (cada noticia, proyecto y mensaje), `<footer>` informativo y `<time>` en las fechas.
+- Cada página tiene un `<h1>` y las secciones usan `<h2>`/`<h3>` en orden (accesibilidad y lectores de pantalla).
+- Hipervínculos funcionales entre páginas con `Link` de React Router (Inicio, Categorías, Detalle, Login, Registro, Mi cuenta, Panel).
+- Imágenes con `alt` descriptivo; video embebido en `<iframe>` con `title`, dentro de `<figure>` + `<figcaption>` y contenedor `ratio-16x9`.
+- **CSS externo:** `index.css` se carga después de Bootstrap. Usa variables (`:root { --color-primario }`), `:focus-visible`,
+  media queries para celular y `prefers-reduced-motion`. **No hay estilos en línea** (`style=`) en los componentes.
+
+## IE1.2 · Validación de formularios en JavaScript
+
+**Mostrar:** `frontend/src/utils/validaciones.js`, `frontend/src/hooks/useFormulario.js`, `pages/Registro.jsx`, `components/Contacto.jsx`.
+
+**Explicar:**
+- Funciones propias (`validarRegistro`, `validarContacto`, `validarNoticia`, `validarProyecto`, `validarLogin`) que devuelven
+  `{ campo: 'mensaje' }`. Si el objeto está vacío, el formulario es válido.
+- `<Form noValidate>`: el navegador no muestra sus globos; JavaScript decide. Si hay errores, `handleSubmit` hace `return`
+  y **no se llama a la API**.
+- Mensajes claros **bajo cada campo** (`isInvalid` + `Form.Control.Feedback`), enlazados con `aria-describedby`.
+  Después del primer intento se revalida mientras el usuario escribe.
+- Etiquetas asociadas (`controlId` → `<label for>`), `autoComplete` (`username`, `new-password`, `email`, `name`, `url`),
+  sugerencias con `<datalist>` (dominios de correo y categorías) y botones de tecnologías sugeridas.
+- **Coherencia con el backend:** los mismos límites están en `@Size`, `@Pattern` y `@Email` (`RegisterRequest`, `Mensaje`, `Noticia`, `Proyecto`).
+  Demo: registrarse con "mi usuario" o con contraseñas distintas.
+
+## IE1.3 · Repositorio colaborativo
+
+**Mostrar:** `git log --oneline --graph --all` y la pestaña *Commits* / *Insights → Contributors* de GitHub.
+
+**Explicar:**
+- Commits con mensajes descriptivos en español, uno por cambio.
+- Trabajo en rama (`mejoras-eft`) y luego merge/pull request hacia `main`.
+- [COMPLETAR] Cómo se repartieron las tareas entre los integrantes y quién hizo qué.
+
+## IE2.1 · Frontend con React y responsividad
+
+**Mostrar:** `App.jsx` (rutas), `components/Noticias.jsx` (props + estado), `auth/AuthProvider.jsx` (Context API). Probar con F12 → modo dispositivo.
+
+**Explicar:**
+- Componentes con **props** (ej. `<Noticias titulo limite />`, `<Proyectos colorBadge />`, `<Footer nombre github />`) y **estado** (`useState`, `useEffect`).
+- Hooks propios: `useAuth` (sesión) y `useFormulario` (formularios).
+- Responsividad con la grilla de Bootstrap (`col-sm-6 col-lg-4`), `Navbar expand="lg"` (menú hamburguesa en celular),
+  tablas `responsive` y media queries propias. Revisado en 375 px (celular), 768 px (tablet) y 1280 px (escritorio) sin desborde horizontal.
+
+## IE2.3 · Proceso de testeo con Jasmine y Karma
+
+**Mostrar:** `frontend/karma.conf.cjs`, `src/tests/index.spec.js`, un spec (ej. `Registro.spec.jsx`), ejecutar `npm test` y abrir
+`frontend/coverage/html/index.html`. Documento: `docs/COBERTURA_TESTING.md`.
+
+**Explicar:**
+- **Jasmine** = framework para escribir pruebas (`describe`, `it`, `expect`, `spyOn`). **Karma** = ejecutor que las corre en Chrome real (ChromeHeadless).
+- Patrón **AAA**: preparar (render + spies), actuar (escribir, hacer clic, enviar) y verificar (`expect` sobre el DOM).
+- **Spies** (`spyOn(noticiasService, 'listar').and.resolveTo([...])`) y **mocks** (contexto de auth falso, adapter de axios falso)
+  para no depender del backend.
+- Casos de éxito, error y validación; pruebas de roles (menú, rutas protegidas, `SoloRol`) y de sesión (persistencia, renovación).
+- Cobertura con **karma-coverage** + istanbul. [COMPLETAR con la cifra final del reporte] — ver `docs/COBERTURA_TESTING.md`.
+- Backend: `mvn test` (JUnit + MockMvc) prueba 401, 403, roles, CRUD y validaciones.
+
+## IE3.1 · Backend con conexión a base de datos
 
 **Mostrar:** `backend/src/main/resources/application.properties` y HeidiSQL (Laragon) con las tablas.
 
 **Explicar:**
-- Conexión a **MySQL de Laragon** (`localhost:3306`, usuario `root`, base `portafolio_db`). Con `createDatabaseIfNotExist=true` la BD se crea sola y con `ddl-auto=update` Hibernate crea/actualiza las tablas desde las entidades.
+- Conexión a **MySQL de Laragon** (`localhost:3308`, usuario `root`, base `portafolio_db`). Con `createDatabaseIfNotExist=true`
+  la BD se crea sola y con `ddl-auto=update` Hibernate crea/actualiza las tablas desde las entidades.
 - **Modelos (`model/`)**: `Usuario`, `Noticia`, `Proyecto`, `Mensaje`, enum `Rol`.
   - Relación **1 a N**: `Proyecto` → `proyecto_tecnologias` (`@ElementCollection`).
   - Relación **N a 1**: `Mensaje` → `Usuario` (`@ManyToOne`, columna `usuario_id`).
-  - Validaciones con `@NotBlank`, `@Email`, `@Size`.
-- **Capas:** `Controller` (HTTP) → `Service` (reglas de negocio) → `Repository` (JPA, consultas).
-- **Reglas de negocio** (en `service/`):
-  - Al registrarse el rol siempre es **USER** (`AuthService.registrar`).
-  - La **fecha** y el **autor** de una noticia los pone el servidor, tomando el autor del JWT (`NoticiaService.crear`).
-  - Un ADMIN **no puede cambiar su propio rol ni borrarse**, y siempre debe quedar **al menos un ADMIN** (`UsuarioService`).
-  - Si se borra un usuario, sus mensajes quedan como anónimos (no se pierden).
-  - Contraseñas guardadas con **BCrypt** (`SecurityConfig.passwordEncoder`).
-- `spring.jpa.show-sql=true` muestra en consola el SQL que se ejecuta: úsalo en el video como evidencia.
+- **Capas:** `Controller` (HTTP) → `Service` (reglas de negocio) → `Repository` (JPA).
+- **Reglas de negocio** (`service/`): el registro siempre da rol **USER**; fecha y autor de la noticia los pone el servidor;
+  un ADMIN no puede cambiar su rol ni borrarse; siempre queda al menos un ADMIN; al borrar un usuario sus mensajes quedan anónimos;
+  contraseñas con **BCrypt**.
+- `spring.jpa.show-sql=true` muestra en consola el SQL ejecutado.
 
-## IE3.2.3 · API REST con Spring Boot, CRUD y Swagger (12%)
+## IE3.2 · Integración backend–frontend por REST (CRUD) y Swagger
 
-**Mostrar:** http://localhost:8080/swagger-ui.html
+**Mostrar:** http://localhost:8080/swagger-ui.html, `frontend/src/services/api.js` y `services/index.js`, F12 → Network.
 
 **Explicar:**
-- Controllers con `@RestController`, verbos HTTP: `GET` (leer), `POST` (crear → 201), `PUT` (actualizar), `DELETE` (eliminar → 204).
-- CRUD completo de **noticias** y **proyectos**; mensajes (crear / listar / eliminar / mis mensajes); usuarios (listar / cambiar rol / eliminar).
-- Errores uniformes `{ "error": "..." }` con códigos 400, 401, 403, 404, 409 (`GlobalExceptionHandler`).
-- **Demo en Swagger:**
-  1. `POST /api/auth/login` con `admin/1234` → copiar `token`.
-  2. Botón **Authorize** → pegar token.
-  3. `POST /api/noticias` → 201. Repetir con el token de `user` → **403**. Sin token → **401**.
+- Verbos HTTP: `GET` (leer), `POST` (crear → 201), `PUT` (actualizar), `DELETE` (eliminar → 204).
+- CRUD completo de **noticias** y **proyectos** desde el panel admin; mensajes (crear / listar / eliminar / mis mensajes); usuarios (listar / cambiar rol / eliminar).
+- Flujo: componente → servicio → **axios** (interceptor agrega `Authorization: Bearer`) → Spring Boot (CORS → `JwtAuthFilter` → `SecurityConfig`
+  → Controller → Service → Repository → MySQL) → JSON → `useState` → React vuelve a dibujar.
+- Errores uniformes `{ "error": "..." }` (`GlobalExceptionHandler`) que el frontend muestra en alertas.
+- Documentos: `docs/DOCUMENTACION_API.md` y `docs/APIS_E_INTEGRACION.md`.
 
-## IE3.2.4 · Integración backend + frontend mediante API REST (10%)
+## IE3.3 · Autenticación, roles y JWT
 
-**Mostrar:** `frontend/src/services/api.js` y `services/index.js`, y la pestaña **Network** del navegador (F12).
-
-**Explicar el flujo de datos:**
-1. Un componente React (ej. `Noticias.jsx`) llama a `noticiasService.listar()`.
-2. La petición sale por la instancia de **axios** (`baseURL` = `VITE_API_URL`, por defecto `http://localhost:8080/api`). El **interceptor de request** agrega `Authorization: Bearer <token>` si hay sesión.
-3. Spring Boot recibe la petición → **CORS** la permite (`app.cors.origins`) → `JwtAuthFilter` → `SecurityConfig` → Controller → Service → Repository → **MySQL**.
-4. La respuesta vuelve en **JSON**, React actualiza el estado (`useState`) y re-renderiza.
-5. El **interceptor de response** transforma los errores del backend (`{ error }`) en mensajes que se muestran en alertas; si llega un 401 con sesión, cierra la sesión automáticamente.
-- Todo lo que antes estaba en `localStorage`/JSON estáticos (noticias, proyectos, mensajes) ahora viene de la BD.
-
-## IE3.3.4 · Autenticación con roles y JWT (10%)
-
-**Mostrar:** `security/JwtService.java`, `security/JwtAuthFilter.java`, `config/SecurityConfig.java`. Pegar un token en https://jwt.io para ver el payload.
+**Mostrar:** `security/JwtService.java`, `security/JwtAuthFilter.java`, `config/SecurityConfig.java`, `auth/AuthProvider.jsx`,
+`components/ProtectedRoute.jsx`. Pegar un token en https://jwt.io.
 
 **Explicar:**
-- **Login:** `AuthService.login` busca el usuario en la BD, compara la clave con BCrypt y genera un JWT firmado (HS256) con `sub` (usuario), `rol`, `iat` y `exp` (1 hora).
-- **Cada petición:** `JwtAuthFilter` lee el header `Authorization`, valida firma y expiración, saca el usuario y el rol del token y los registra en Spring Security (`ROLE_ADMIN` / `ROLE_USER`).
-- **Renovación del token:** `POST /api/auth/refresh` recibe un JWT aún vigente y devuelve uno nuevo con nueva expiración (`AuthService.renovar`). El frontend lo llama solo, 2 minutos antes de que venza.
-- **Autorización:** reglas por URL y método HTTP en `SecurityConfig` (`permitAll`, `hasRole("ADMIN")`, `hasAnyRole("USER","ADMIN")`).
-- API **STATELESS**: no hay sesión en el servidor, por eso CSRF está deshabilitado.
-- Respuestas: sin token o token expirado/falso → **401**; con token pero rol insuficiente → **403**.
-- Test `SeguridadApiTest`: listar es público (200), login correcto (200) y crear sin token (401).
-
-## IE3.3.5 · Gestión de sesiones en el frontend (8%)
-
-**Mostrar:** `frontend/src/auth/session.js` y `auth/AuthProvider.jsx`; DevTools → Application → Local Storage.
-
-**Explicar:**
-- Al hacer login se guarda `{ token, username, rol }` en `localStorage` (clave `portafolio_session`). **Nunca la contraseña.**
-- **Persistencia:** al recargar (F5) la sesión se restaura sola.
-- **Expiración y renovación:** se lee el `exp` del JWT; 2 minutos antes de vencer se pide un token nuevo a `/api/auth/refresh` (renovación automática). Si ya venció, la sesión se borra al cargar la página.
-- **Respuesta 401 del backend** con sesión (token vencido o inválido) → el interceptor de axios avisa, se cierra la sesión y se muestra "Tu sesión expiró".
-- **Cerrar sesión:** borra el token del navegador.
-- **Seguridad:** el frontend solo decodifica el token para la interfaz; quien valida la firma es el backend. Riesgo conocido de `localStorage` = XSS (React escapa el contenido por defecto, no se usa `dangerouslySetInnerHTML`). Alternativa más robusta: cookie `HttpOnly`.
-- Context API (`AuthContext` + `useAuth`) comparte la sesión con toda la app.
-
-## IE3.3.6 · Restricciones de acceso en el frontend según rol (8%)
-
-**Mostrar:** `components/ProtectedRoute.jsx`, `components/SoloRol.jsx`, `components/CustomNavbar.jsx`, `App.jsx`.
-
-**Explicar:**
-- `ProtectedRoute`: sin sesión → `/login` (y luego vuelve a donde quería ir); rol no permitido → `/no-autorizado` (403).
-- Rutas: público (`/`, `/categorias`, `/login`, `/registro`), USER+ADMIN (`/mi-cuenta`), solo ADMIN (`/admin/*`).
-- `SoloRol` oculta botones (ej. "Editar" noticia solo para ADMIN).
-- El **menú cambia** según rol: visitante / USER (Mi cuenta) / ADMIN (Panel Admin + badge).
-- **Idea clave:** el frontend restringe por experiencia de usuario, pero la seguridad real está en el backend: aunque alguien edite el `localStorage` y ponga `rol: ADMIN`, la API responde 403 porque el rol viene dentro del JWT firmado, y si alguien lo modifica la firma deja de ser válida.
+- **Generación:** `AuthService.login` compara la clave con BCrypt y firma un JWT (HS256) con `sub`, `rol`, `iat`, `exp` (1 hora).
+  La clave sale de la variable de entorno `JWT_SECRET` (no está escrita en el código; mínimo 32 caracteres).
+- **Verificación:** `JwtAuthFilter` valida firma y expiración y **consulta el rol actual en la BD**: si un ADMIN degrada o elimina a alguien,
+  pierde los permisos en la siguiente petición (403 / 401), sin esperar a que venza el token.
+- **Renovación:** `POST /api/auth/refresh`; el frontend la pide sola 2 minutos antes del vencimiento.
+- **Sesión persistente:** `{ token, username, rol }` en `localStorage` (nunca la contraseña); al recargar se restaura. Un 401 con sesión la cierra.
+- **Restricción en frontend:** `ProtectedRoute` (login / 403), `SoloRol` (botones) y menú según rol. La seguridad real está en el backend.
+- Sin token → **401**; con token pero sin rol → **403** (probado en `SeguridadRolesTest`).
 
 ---
 
-## Guion del video (≈ 8 minutos)
+## Guion sugerido de la demostración (≈ 10 minutos)
 
-| Min | Qué hacer | Qué decir |
+| Min | Qué hacer | Indicador |
 |---|---|---|
-| 0:00 | Mostrar estructura del repo y Laragon iniciado | "Proyecto full stack: React + Spring Boot + MySQL en Laragon." |
-| 0:45 | HeidiSQL: tablas `usuarios`, `noticias`, `mensajes`... (contraseñas con hash) | Modelos, relaciones, BCrypt. |
-| 1:30 | Arrancar backend, mostrar el SQL en consola | Conexión a BD, DataLoader. |
-| 2:00 | Swagger: login admin → Authorize → crear noticia (201). Token user → 403. Sin token → 401 | CRUD + documentación + JWT. |
-| 3:30 | jwt.io: pegar token y ver `sub`, `rol`, `exp` | Estructura del JWT y firma. |
-| 4:00 | Frontend como visitante: noticias/proyectos cargan desde la API (F12 → Network) | Flujo de datos front → API → BD. |
-| 4:45 | Intentar entrar a `/#/admin` sin sesión → redirige a login | Restricción por ruta. |
-| 5:00 | Registrarse como usuario nuevo → Mi cuenta → enviar mensaje → aparece en "mis mensajes" | Rol USER, mensaje asociado al usuario. |
-| 5:45 | Con USER intentar `/#/admin` → página 403. Mostrar menú sin "Panel Admin" | Restricciones por rol en frontend. |
-| 6:15 | Login admin → Panel: crear/editar/eliminar noticia, ver mensajes, cambiar rol de un usuario | CRUD integrado + gestión de roles. |
-| 7:15 | DevTools → Local Storage: sesión guardada; F5 mantiene sesión; borrar token → sale | Persistencia y seguridad de sesión. |
-| 7:45 | Refrescar HeidiSQL y mostrar los cambios en la BD | Evidencia de persistencia real. |
+| 0:00 | Repositorio en GitHub: commits, ramas, contribuidores | IE1.3 |
+| 1:00 | Inicio en escritorio y en modo celular (F12); mostrar `<header>/<main>/<section>/<footer>` y el video | IE1.1, IE2.1 |
+| 2:30 | Registro con datos inválidos → mensajes bajo cada campo; luego registro correcto | IE1.2 |
+| 3:30 | `npm test` → 120+ pruebas en verde y reporte de cobertura | IE2.3 |
+| 4:30 | HeidiSQL: tablas y relaciones; consola del backend con SQL | IE3.1 |
+| 5:30 | Swagger: login admin → Authorize → crear noticia (201); token USER → 403; sin token → 401 | IE3.2, IE3.3 |
+| 7:00 | Panel admin: crear/editar/eliminar noticia y proyecto; F12 → Network | IE3.2 |
+| 8:00 | Degradar a un usuario y mostrar que pierde el acceso al instante; F5 mantiene la sesión | IE3.3 |
+| 9:00 | jwt.io: payload del token; explicar firma y `JWT_SECRET` | IE3.3 |

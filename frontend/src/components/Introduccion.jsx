@@ -2,17 +2,16 @@ import { Container, Row, Col } from 'react-bootstrap';
 
 export function Introduccion({ nombre, descripcion, github, foto }) {
   return (
-    <section id="introduccion" className="py-5 text-white bg-primary bg-gradient text-center">
+    <section id="introduccion" className="py-5 text-white text-center seccion-hero" aria-labelledby="titulo-intro">
       <Container>
         <Row className="justify-content-center align-items-center">
           <Col md={8}>
             <img
               src={foto}
               alt={`Foto de ${nombre}`}
-              className="rounded-circle img-thumbnail mb-3 shadow"
-              style={{ width: '160px', height: '160px', objectFit: 'cover' }}
+              className="rounded-circle img-thumbnail mb-3 shadow foto-perfil"
             />
-            <h1 className="fw-bold display-5">{nombre}</h1>
+            <h1 id="titulo-intro" className="fw-bold display-5">{nombre}</h1>
             <p className="lead text-light">{descripcion}</p>
             <p className="px-md-5">
               ¡Bienvenido a mi portafolio! Aquí comparto mis proyectos y noticias. El contenido se carga

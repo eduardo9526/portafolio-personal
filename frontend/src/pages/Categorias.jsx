@@ -37,13 +37,15 @@ function Categorias({ titulo = 'Categorías de artículos' }) {
   };
 
   return (
-    <div className="container py-4">
-      <h2>{titulo}</h2>
+    <section className="container py-4" aria-labelledby="titulo-categorias">
+      <h1 id="titulo-categorias" className="h2">{titulo}</h1>
       <p className="text-muted">Filtra las publicaciones según tu área de interés.</p>
 
-      <div className="d-flex flex-wrap gap-2 my-3">
+      <nav className="d-flex flex-wrap gap-2 my-3" aria-label="Filtrar por categoría">
         {['', ...categorias].map((cat) => (
           <button
+            type="button"
+            aria-pressed={categoriaSel === cat}
             key={cat || 'todas'}
             className={`btn ${categoriaSel === cat ? 'btn-primary' : 'btn-outline-primary'}`}
             onClick={() => seleccionar(cat)}
@@ -51,7 +53,7 @@ function Categorias({ titulo = 'Categorías de artículos' }) {
             {cat || 'Todas'}
           </button>
         ))}
-      </div>
+      </nav>
 
       <Estado cargando={cargando} error={error}>
         <div className="row mt-3">
@@ -59,11 +61,11 @@ function Categorias({ titulo = 'Categorías de artículos' }) {
             <p className="text-muted">No hay artículos en esta categoría.</p>
           ) : (
             noticias.map((n) => (
-              <div key={n.id} className="col-md-4 mb-3">
-                <div className="card h-100 shadow-sm">
+              <div key={n.id} className="col-sm-6 col-lg-4 mb-3">
+                <article className="card h-100 shadow-sm">
                   <div className="card-body d-flex flex-column">
                     <span className="badge bg-secondary mb-2 align-self-start">{n.categoria}</span>
-                    <h5 className="card-title">{n.titulo}</h5>
+                    <h2 className="card-title h5">{n.titulo}</h2>
                     <p className="card-text flex-grow-1">
                       {n.contenido.length > 90 ? `${n.contenido.slice(0, 90)}...` : n.contenido}
                     </p>
@@ -71,13 +73,13 @@ function Categorias({ titulo = 'Categorías de artículos' }) {
                       Leer más
                     </Link>
                   </div>
-                </div>
+                </article>
               </div>
             ))
           )}
         </div>
       </Estado>
-    </div>
+    </section>
   );
 }
 

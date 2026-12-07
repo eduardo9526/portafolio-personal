@@ -24,20 +24,21 @@ export function Noticias({ titulo = 'Últimas Noticias', limite = 3 }) {
   }, [limite]);
 
   return (
-    <section id="noticias" className="py-5">
+    <section id="noticias" className="py-5" aria-labelledby="titulo-noticias">
       <Container>
-        <h2 className="text-center mb-5 fw-bold">{titulo}</h2>
+        <h2 id="titulo-noticias" className="text-center mb-5 fw-bold">{titulo}</h2>
         <Row className="justify-content-center">
           <Col md={10}>
             <Estado cargando={cargando} error={error}>
               {noticias.length === 0 && <p className="text-muted text-center">Aún no hay noticias publicadas.</p>}
               {noticias.map((n) => (
-                <Card key={n.id} className="mb-4 shadow-sm border-0 border-start border-primary border-4">
+                <Card as="article" key={n.id} className="mb-4 shadow-sm border-0 border-start border-primary border-4 tarjeta-noticia">
                   <Card.Body>
                     <div className="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                      <Card.Title className="mb-0 fw-bold">{n.titulo}</Card.Title>
+                      <Card.Title as="h3" className="mb-0 fw-bold h5">{n.titulo}</Card.Title>
                       <small className="text-muted">
-                        <i className="bi bi-calendar3 me-1" />{n.fecha}
+                        <i className="bi bi-calendar3 me-1" aria-hidden="true" />
+                        <time dateTime={n.fecha}>{n.fecha}</time>
                       </small>
                     </div>
                     <Badge bg="secondary" className="mb-2">{n.categoria}</Badge>

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -21,17 +22,19 @@ public class Mensaje {
     private Long id;
 
     @NotBlank(message = "el nombre es obligatorio")
-    @Size(max = 100)
+    @Size(min = 2, max = 100, message = "debe tener entre 2 y 100 caracteres")
     @Column(nullable = false, length = 100)
     private String nombre;
 
     @NotBlank(message = "el correo es obligatorio")
     @Email(message = "correo no válido")
+    @Pattern(regexp = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$", message = "correo no válido")
+    @Size(max = 150, message = "máximo 150 caracteres")
     @Column(nullable = false, length = 150)
     private String correo;
 
     @NotBlank(message = "el mensaje es obligatorio")
-    @Size(max = 4000)
+    @Size(min = 10, max = 4000, message = "debe tener entre 10 y 4000 caracteres")
     @Column(nullable = false, length = 4000)
     private String mensaje;
 

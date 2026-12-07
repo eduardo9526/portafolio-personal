@@ -36,8 +36,8 @@ function MiCuenta() {
   const expira = session ? new Date(getExpiration(session.token)).toLocaleTimeString('es-CL') : '';
 
   return (
-    <div className="container py-4">
-      <h2 className="mb-4"><i className="bi bi-person-badge me-2" />Mi cuenta</h2>
+    <section className="container py-4" aria-labelledby="titulo-mi-cuenta">
+      <h1 id="titulo-mi-cuenta" className="h2 mb-4"><i className="bi bi-person-badge me-2" aria-hidden="true" />Mi cuenta</h1>
       <Estado cargando={cargando} error={error}>
         <Row className="g-4">
           <Col md={4}>
@@ -59,7 +59,7 @@ function MiCuenta() {
           </Col>
           <Col md={8}>
             <Card className="shadow-sm">
-              <Card.Header className="d-flex justify-content-between align-items-center">
+              <Card.Header className="d-flex flex-wrap gap-2 justify-content-between align-items-center">
                 <span>Mis mensajes enviados ({mensajes.length})</span>
                 <Link to="/" className="btn btn-sm btn-primary">Ir al formulario de contacto</Link>
               </Card.Header>
@@ -75,7 +75,7 @@ function MiCuenta() {
                         <strong>{m.nombre}</strong>
                         <small className="text-muted">{m.fecha}</small>
                       </div>
-                      <p className="mb-0" style={{ whiteSpace: 'pre-line' }}>{m.mensaje}</p>
+                      <p className="mb-0 texto-multilinea">{m.mensaje}</p>
                     </ListGroup.Item>
                   ))}
                 </ListGroup>
@@ -84,7 +84,7 @@ function MiCuenta() {
           </Col>
         </Row>
       </Estado>
-    </div>
+    </section>
   );
 }
 
