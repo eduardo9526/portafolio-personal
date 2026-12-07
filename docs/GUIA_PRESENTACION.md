@@ -57,7 +57,10 @@ y frontend (`2-iniciar-frontend.bat`) corriendo.
 
 **Explicar:**
 - Commits con mensajes descriptivos en español, uno por cambio.
-- Trabajo en rama (`mejoras-eft`) y luego merge/pull request hacia `main`.
+- Trabajo en rama (`mejoras-eft`) y pull request hacia `main`.
+- Repositorios públicos separados, con el historial y los autores originales:
+  https://github.com/Diego-munoz-hormazabal/portafolio-frontend y https://github.com/Diego-munoz-hormazabal/portafolio-backend
+  (ver `docs/REPOSITORIOS_SEPARADOS.md`).
 - [COMPLETAR] Cómo se repartieron las tareas entre los integrantes y quién hizo qué.
 
 ## IE2.1 · Frontend con React y responsividad

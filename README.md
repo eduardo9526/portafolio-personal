@@ -2,6 +2,12 @@
 
 Proyecto que une el **frontend React** (portafolio) con el **backend Spring Boot** (API REST), conectados a una base de datos **MySQL en Laragon**, con autenticación **JWT** y **roles** (ADMIN / USER).
 
+**Repositorios separados (entrega EFT):**
+- Frontend: https://github.com/Diego-munoz-hormazabal/portafolio-frontend
+- Backend: https://github.com/Diego-munoz-hormazabal/portafolio-backend
+
+Este repositorio integrado conserva todo el proyecto junto. Detalle en `docs/REPOSITORIOS_SEPARADOS.md`.
+
 ```
 portafolio-fullstack/
 ├── backend/     → API REST Spring Boot 3 (Java 17) + JPA + MySQL + JWT + Swagger
