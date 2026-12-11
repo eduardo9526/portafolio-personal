@@ -1,15 +1,53 @@
 [Unit]
 Description=Portafolio Personal - API Spring Boot
 After=network.target mysql.service
+Wants=mysql.service
 
 [Service]
 User=portafolio
+Group=portafolio
 WorkingDirectory=/opt/portafolio
 EnvironmentFile=/etc/portafolio.env
-ExecStart=/usr/bin/java -Xmx384m -jar /opt/portafolio/app.jar --spring.profiles.active=prod
+# Heap de 384 MB: pensado para t3.micro/t3.small (1-2 GB de RAM) compartida con MySQL y Nginx
+ExecStart=/usr/bin/java -Xmx384m -XX:+ExitOnOutOfMemoryError -Djava.io.tmpdir=/tmp -jar /opt/portafolio/app.jar --spring.profiles.active=prod
 Restart=on-failure
 RestartSec=5
 SuccessExitStatus=143
+
+# ---------- Endurecimiento (systemd sandboxing) ----------
+# El proceso y sus hijos nunca pueden ganar privilegios (setuid, capabilities)
+NoNewPrivileges=true
+# Todo el sistema de archivos queda de solo lectura para el servicio...
+ProtectSystem=strict
+# ...y /home, /root y /run/user no son visibles
+ProtectHome=true
+# /tmp privado y vacio (Tomcat y la JVM escriben ahi sus temporales)
+PrivateTmp=true
+# Unica ruta con escritura: /opt/portafolio/data (hoy vacia: la app no sube archivos y los
+# logs van a journald, journalctl -u portafolio). El jar es de root y el servicio no puede modificarlo.
+ReadWritePaths=/opt/portafolio/data
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+# Sin capabilities: el puerto 8080 no las necesita
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Solo sockets de red IPv4/IPv6 y Unix (MySQL local)
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+UMask=0077
+# Limite de memoria del servicio (heap 384 MB + metaspace, hilos y buffers de la JVM).
+# Si cambias -Xmx o el tipo de instancia, ajusta este valor (aprox. Xmx + 256 MB).
+MemoryMax=640M
+TasksMax=256
 
 [Install]
 WantedBy=multi-user.target
