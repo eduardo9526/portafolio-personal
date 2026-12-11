@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("h2")
-class SeguridadApiTest {
+class SeguridadApiTest extends ApiTestBase {
 
     @Autowired
     MockMvc mvc;
