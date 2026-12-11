@@ -45,6 +45,10 @@ validar_secreto DB_PASS "$DB_PASS" 12
 validar_secreto ADMIN_PASSWORD "$ADMIN_PASSWORD" 12
 validar_secreto USER_PASSWORD "$USER_PASSWORD" 8
 validar_secreto JWT_SECRET "$JWT_SECRET" 32
+# BCrypt solo admite claves de hasta 72 bytes: mas largas, la app no arranca al crear los usuarios iniciales
+for var in ADMIN_PASSWORD USER_PASSWORD; do
+  [ "$(printf '%s' "${!var}" | wc -c)" -le 72 ] || { echo "ERROR: $var no puede superar 72 bytes"; exit 1; }
+done
 # El secreto JWT antiguo quedo publicado en el historial de git: no debe usarse nunca
 case "$JWT_SECRET" in
   *portafolio-duoc-clave-secreta*) echo "ERROR: JWT_SECRET es el secreto antiguo publicado en el repositorio"; exit 1 ;;
