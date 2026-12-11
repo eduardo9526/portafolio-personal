@@ -9,6 +9,7 @@ import cl.duoc.portafolio.model.Usuario;
 import cl.duoc.portafolio.repository.UsuarioRepository;
 import cl.duoc.portafolio.security.JwtService;
 import cl.duoc.portafolio.security.LimitadorIntentos;
+import cl.duoc.portafolio.security.SesionJwt;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -76,15 +77,22 @@ public class AuthService {
      * Renovación del token: el usuario envía su JWT aún vigente y recibe uno nuevo
      * con una nueva fecha de expiración. Se vuelve a leer el usuario de la BD para
      * tomar su rol actual (si el usuario fue eliminado, no se renueva).
+     * Límite de vida total: el nuevo token conserva la hora del login original y no se
+     * renueva si la sesión ya superó su duración máxima (por defecto 8 horas).
      */
-    public AuthResponse renovar(String username) {
+    public AuthResponse renovar(String username, SesionJwt sesion) {
+        if (sesion == null || jwt.sesionVencida(sesion.inicioSesion())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                    "La sesión alcanzó su duración máxima. Vuelve a iniciar sesión.");
+        }
         Usuario u = usuarios.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no encontrado"));
-        return respuesta(u);
+        String token = jwt.generarToken(u.getId(), u.getUsername(), u.getRol().name(), sesion.inicioSesion());
+        return new AuthResponse(token, u.getUsername(), u.getRol().name(), jwt.vidaRestanteMs(token));
     }
 
     private AuthResponse respuesta(Usuario u) {
-        String token = jwt.generarToken(u.getUsername(), u.getRol().name());
-        return new AuthResponse(token, u.getUsername(), u.getRol().name(), jwt.getExpirationMs());
+        String token = jwt.generarToken(u.getId(), u.getUsername(), u.getRol().name());
+        return new AuthResponse(token, u.getUsername(), u.getRol().name(), jwt.vidaRestanteMs(token));
     }
 }

@@ -4,6 +4,7 @@ import cl.duoc.portafolio.dto.AuthResponse;
 import cl.duoc.portafolio.dto.LoginRequest;
 import cl.duoc.portafolio.dto.RegisterRequest;
 import cl.duoc.portafolio.dto.UsuarioDTO;
+import cl.duoc.portafolio.security.SesionJwt;
 import cl.duoc.portafolio.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -11,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -45,11 +47,13 @@ public class AuthController {
 
     @PostMapping("/refresh")
     @Operation(summary = "Renovar el token JWT (requiere un token aún vigente)",
-            description = "Devuelve un token nuevo con una nueva fecha de expiración. El frontend lo llama automáticamente antes de que el token venza.")
+            description = "Devuelve un token nuevo con una nueva fecha de expiración. El frontend lo llama automáticamente antes de que el token venza. "
+                    + "La sesión no se puede renovar más allá de 8 horas desde el login original.")
     @ApiResponse(responseCode = "200", description = "Token renovado")
-    @ApiResponse(responseCode = "401", description = "Token faltante, inválido o ya expirado")
-    public AuthResponse refresh(Principal principal) {
-        return service.renovar(principal.getName());
+    @ApiResponse(responseCode = "401", description = "Token faltante, inválido, expirado o sesión demasiado antigua")
+    public AuthResponse refresh(Authentication auth) {
+        SesionJwt sesion = auth.getDetails() instanceof SesionJwt s ? s : null;
+        return service.renovar(auth.getName(), sesion);
     }
 
     @GetMapping("/me")
