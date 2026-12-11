@@ -14,6 +14,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -26,7 +27,9 @@ import java.util.List;
  * Seguridad de la API:
  * - STATELESS: el servidor no guarda sesión; cada petición trae su JWT.
  * - Reglas por URL y método HTTP (quién puede hacer qué).
- * - Errores 401 (no autenticado) y 403 (sin permiso) se responden en JSON.
+ * - Errores 401 (no autenticado) y 403 (sin permiso) se responden en JSON, con mensaje genérico.
+ * - Cabeceras de seguridad: nosniff, X-Frame-Options DENY, Referrer-Policy y
+ *   Cache-Control no-store (las respuestas de la API, incluidas las de /api/auth/**, no se cachean).
  */
 @Configuration
 @EnableWebSecurity
@@ -38,6 +41,11 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable()) // API sin cookies de sesión -> CSRF no aplica
             .cors(Customizer.withDefaults())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .headers(h -> h
+                .contentTypeOptions(Customizer.withDefaults())       // X-Content-Type-Options: nosniff
+                .frameOptions(f -> f.deny())                         // X-Frame-Options: DENY
+                .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                .cacheControl(Customizer.withDefaults()))            // Cache-Control: no-cache, no-store, ...
             .authorizeHttpRequests(a -> a
                 // Documentación y preflight CORS
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
@@ -56,7 +64,7 @@ public class SecurityConfig {
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e
                 .authenticationEntryPoint((req, res, ex) ->
-                    escribirError(res, 401, "Debes iniciar sesión (token faltante, inválido o expirado)"))
+                    escribirError(res, 401, "Debes iniciar sesión"))
                 .accessDeniedHandler((req, res, ex) ->
                     escribirError(res, 403, "No tienes permisos para realizar esta acción")))
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
@@ -75,13 +83,18 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /** Permite que el frontend (otro puerto) llame a la API. */
+    /**
+     * Permite que el frontend (otro puerto) llame a la API.
+     * Solo los orígenes configurados, los métodos que usa la API y las cabeceras necesarias.
+     */
     @Bean
     CorsConfigurationSource corsConfigurationSource(@Value("${app.cors.origins}") String origins) {
         CorsConfiguration cfg = new CorsConfiguration();
-        cfg.setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::trim).toList());
+        cfg.setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::trim).filter(o -> !o.isEmpty()).toList());
         cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        cfg.setAllowedHeaders(List.of("*"));
+        cfg.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        cfg.setAllowCredentials(false); // el token va en la cabecera Authorization, no en cookies
+        cfg.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", cfg);
         return source;
