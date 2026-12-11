@@ -13,3 +13,21 @@ frontend/.env
 .vscode/
 .DS_Store
 *.log
+
+# Secretos: nunca subir variables de entorno reales, llaves ni certificados
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+!frontend/.env.production
+*.pem
+*.key
+*.p12
+*.jks
+portafolio.env
+etc/portafolio.env
+/etc/portafolio.env
+
+# Parches sueltos (pueden contener configuracion con secretos)
+*.patch
