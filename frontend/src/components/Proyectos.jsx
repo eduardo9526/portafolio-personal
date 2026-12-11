@@ -46,11 +46,10 @@ export function Proyectos({ titulo = 'Mis Proyectos', colorBadge = 'secondary' }
                         <Badge bg={colorBadge} className="me-1 mb-1" key={tech}>{tech}</Badge>
                       ))}
                     </div>
-                    {p.link && (
-                      <Button variant="outline-primary" href={p.link} target="_blank" rel="noreferrer" className="w-100">
-                        Ver repositorio <i className="bi bi-box-arrow-up-right ms-1" />
-                      </Button>
-                    )}
+                    {/* Sin link el botón se muestra pero no redirige a ninguna parte */}
+                    <Button variant="outline-primary" href={p.link || undefined} target={p.link ? '_blank' : undefined} rel="noreferrer" className="w-100">
+                      Ver repositorio <i className="bi bi-box-arrow-up-right ms-1" />
+                    </Button>
                   </Card.Body>
                 </Card>
               </Col>

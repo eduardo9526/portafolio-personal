@@ -93,17 +93,17 @@ SELECT * FROM (
   SELECT 'Sistema de Gestión Académica' AS titulo,
          'Aplicación web para administración de notas y alumnos.' AS descripcion,
          'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=500' AS imagen,
-         'https://github.com/Benjamin-Tapia' AS link
+         NULL AS link
   UNION ALL
   SELECT 'App de Monitoreo IoT',
          'Dashboard responsivo para visualización de métricas en tiempo real.',
          'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=500',
-         'https://github.com/Benjamin-Tapia'
+         NULL
   UNION ALL
   SELECT 'Portafolio Personal FullStack',
          'Este sitio: React + Spring Boot + MySQL (Laragon) con JWT y roles.',
          'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=500',
-         'https://github.com/Benjamin-Tapia'
+         NULL
 ) AS datos
 WHERE NOT EXISTS (SELECT 1 FROM proyectos);
 

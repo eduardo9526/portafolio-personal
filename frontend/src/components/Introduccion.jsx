@@ -19,7 +19,7 @@ export function Introduccion({ nombre, descripcion, github, foto }) {
               desde una API REST hecha con Spring Boot y una base de datos MySQL.
             </p>
             <div className="d-flex justify-content-center gap-3 fs-3 mt-4">
-              <a href={github} target="_blank" rel="noreferrer" className="text-white" aria-label="GitHub">
+              <a href={github || undefined} target={github ? "_blank" : undefined} rel="noreferrer" className="text-white" aria-label="GitHub">
                 <i className="bi bi-github" />
               </a>
               {/* Con HashRouter un href="#contacto" cambiaría la ruta, por eso se hace scroll manual */}
