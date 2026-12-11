@@ -104,8 +104,8 @@ async function main() {
   await page.getByRole('link', { name: 'Regístrate' }).click();
   await subtitulo(page, `5. Registro de usuario nuevo (rol USER): ${usuarioDemo}`);
   await escribir(page.getByLabel('Usuario'), usuarioDemo);
-  await escribir(page.getByLabel('Contraseña', { exact: true }), '1234');
-  await escribir(page.getByLabel('Confirmar contraseña'), '1234');
+  await escribir(page.getByLabel('Contraseña', { exact: true }), 'demo-clave-2026');
+  await escribir(page.getByLabel('Confirmar contraseña'), 'demo-clave-2026');
   await page.getByRole('button', { name: 'Registrarme' }).click();
   await page.waitForURL(/mi-cuenta/);
   await subtitulo(page, 'El backend devuelve un JWT; el menú muestra el rol USER');

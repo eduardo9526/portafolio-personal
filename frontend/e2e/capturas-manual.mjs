@@ -68,8 +68,8 @@ async function main() {
   // ---------- Registro (USER) ----------
   await ir(page, '/registro');
   await page.getByLabel('Usuario').fill(usuarioDemo);
-  await page.getByLabel('Contraseña', { exact: true }).fill('1234');
-  await page.getByLabel('Confirmar contraseña').fill('1234');
+  await page.getByLabel('Contraseña', { exact: true }).fill('demo-clave-2026');
+  await page.getByLabel('Confirmar contraseña').fill('demo-clave-2026');
   await foto(page, 'registro');
   await page.getByRole('button', { name: 'Registrarme' }).click();
   await page.waitForURL(/mi-cuenta/);

@@ -1,13 +1,15 @@
 import { Container, Row, Col } from 'react-bootstrap';
+import { urlSegura } from '../utils/url';
 
 export function Introduccion({ nombre, descripcion, github, foto }) {
+  const enlace = urlSegura(github);
   return (
     <section id="introduccion" className="py-5 text-white bg-primary bg-gradient text-center">
       <Container>
         <Row className="justify-content-center align-items-center">
           <Col md={8}>
             <img
-              src={foto}
+              src={urlSegura(foto)}
               alt={`Foto de ${nombre}`}
               className="rounded-circle img-thumbnail mb-3 shadow"
               style={{ width: '160px', height: '160px', objectFit: 'cover' }}
@@ -19,7 +21,7 @@ export function Introduccion({ nombre, descripcion, github, foto }) {
               desde una API REST hecha con Spring Boot y una base de datos MySQL.
             </p>
             <div className="d-flex justify-content-center gap-3 fs-3 mt-4">
-              <a href={github || undefined} target={github ? "_blank" : undefined} rel="noreferrer" className="text-white" aria-label="GitHub">
+              <a href={enlace} target={enlace ? '_blank' : undefined} rel="noopener noreferrer" className="text-white" aria-label="GitHub">
                 <i className="bi bi-github" />
               </a>
               {/* Con HashRouter un href="#contacto" cambiaría la ruta, por eso se hace scroll manual */}

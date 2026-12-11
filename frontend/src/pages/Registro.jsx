@@ -18,6 +18,10 @@ function Registro() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (form.password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres');
+      return;
+    }
     if (form.password !== form.confirmar) {
       setError('Las contraseñas no coinciden');
       return;
@@ -50,7 +54,8 @@ function Registro() {
                 <Form.Group className="mb-3" controlId="reg-password">
                   <Form.Label>Contraseña</Form.Label>
                   <Form.Control type="password" name="password" value={form.password} onChange={handleChange}
-                    minLength={4} maxLength={72} autoComplete="new-password" required />
+                    minLength={8} maxLength={72} autoComplete="new-password" required />
+                  <Form.Text>Mínimo 8 caracteres.</Form.Text>
                 </Form.Group>
                 <Form.Group className="mb-3" controlId="reg-confirmar">
                   <Form.Label>Confirmar contraseña</Form.Label>
