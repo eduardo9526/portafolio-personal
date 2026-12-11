@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.charset.StandardCharsets;
+
 /**
  * Lógica de autenticación:
  * 1. Busca el usuario en la BD.
@@ -44,7 +46,7 @@ public class AuthService {
         String username = req.username().trim();
         limitador.verificarLogin(ip, username);
         Usuario u = usuarios.findByUsername(username)
-                .filter(x -> encoder.matches(req.password(), x.getPassword()))
+                .filter(x -> !superaLimiteBcrypt(req.password()) && encoder.matches(req.password(), x.getPassword()))
                 .orElse(null);
         if (u == null) {
             limitador.falloLogin(ip, username);
@@ -58,6 +60,9 @@ public class AuthService {
     /** Regla de negocio: todo usuario que se registra desde la web recibe el rol USER (nunca ADMIN). */
     public AuthResponse registrar(RegisterRequest req, String ip) {
         limitador.consumirRegistro(ip);
+        if (superaLimiteBcrypt(req.password())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "password: máximo 72 bytes (usa menos tildes o símbolos)");
+        }
         String username = req.username().trim();
         if (usuarios.existsByUsername(username)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El usuario ya existe");
@@ -89,6 +94,11 @@ public class AuthService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no encontrado"));
         String token = jwt.generarToken(u.getId(), u.getUsername(), u.getRol().name(), sesion.inicioSesion());
         return new AuthResponse(token, u.getUsername(), u.getRol().name(), jwt.vidaRestanteMs(token));
+    }
+
+    /** BCrypt solo usa los primeros 72 bytes; Spring Security rechaza claves más largas. */
+    private static boolean superaLimiteBcrypt(String password) {
+        return password.getBytes(StandardCharsets.UTF_8).length > 72;
     }
 
     private AuthResponse respuesta(Usuario u) {
