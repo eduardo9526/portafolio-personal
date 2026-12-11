@@ -4,6 +4,7 @@ import cl.duoc.portafolio.model.*;
 import cl.duoc.portafolio.repository.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,7 +15,7 @@ import java.util.List;
 
 /**
  * Datos iniciales al arrancar (solo si las tablas están vacías):
- * usuarios admin/1234 (ADMIN) y user/1234 (USER) con contraseña BCrypt, más contenido de ejemplo.
+ * usuarios admin (ADMIN) y user (USER) con contraseña BCrypt (por defecto 1234 en local; en producción vienen de ADMIN_PASSWORD / USER_PASSWORD), más contenido de ejemplo.
  */
 @Configuration
 public class DataLoader {
@@ -22,12 +23,14 @@ public class DataLoader {
 
     @Bean
     CommandLineRunner cargarDatos(UsuarioRepository usuarios, NoticiaRepository noticias,
-                                  ProyectoRepository proyectos, PasswordEncoder encoder) {
+                                  ProyectoRepository proyectos, PasswordEncoder encoder,
+                                  @Value("${app.seed.admin-password}") String claveAdmin,
+                                  @Value("${app.seed.user-password}") String claveUser) {
         return args -> {
             if (usuarios.count() == 0) {
-                usuarios.save(new Usuario("admin", encoder.encode("1234"), Rol.ADMIN));
-                usuarios.save(new Usuario("user", encoder.encode("1234"), Rol.USER));
-                log.info(">> Usuarios iniciales creados: admin/1234 (ADMIN) y user/1234 (USER)");
+                usuarios.save(new Usuario("admin", encoder.encode(claveAdmin), Rol.ADMIN));
+                usuarios.save(new Usuario("user", encoder.encode(claveUser), Rol.USER));
+                log.info(">> Usuarios iniciales creados: admin (ADMIN) y user (USER)");
             }
             if (noticias.count() == 0) {
                 noticias.save(noticia("Certificación en Frontend JS Completada", "Tecnología",

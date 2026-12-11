@@ -80,6 +80,18 @@ Se abre un navegador que recorre todo el flujo solo (Swagger, visitante, registr
 
 Si el backend está en otra URL, crea `frontend/.env` con `VITE_API_URL=http://IP:8080/api`.
 
+## Despliegue en AWS EC2 (Ubuntu)
+
+Una sola instancia (`t3.small` recomendada) con MySQL, Spring Boot (servicio `systemd`) y Nginx sirviendo el front y redirigiendo `/api` al backend. Los archivos están en `deploy/`.
+
+1. Crea la EC2 (Ubuntu 22.04/24.04). En el **Security Group** abre solo: 22 (tu IP), 80 y 443. **No** abras 3306 ni 8080.
+2. Conéctate por SSH y clona el repo: `git clone https://github.com/eduardo9526/portafolio-personal && cd portafolio-personal`
+3. Crea las variables secretas: `sudo cp deploy/portafolio.env.example /etc/portafolio.env`, edítalo con `sudo nano` (clave de MySQL, `JWT_SECRET` con `openssl rand -base64 48`, claves de admin y user).
+4. Ejecuta: `sudo bash deploy/instalar-ec2.sh`
+5. Abre `http://<IP-publica>/`. Logs del backend: `journalctl -u portafolio -f`.
+
+Para actualizar tras un cambio: `git pull && sudo bash deploy/instalar-ec2.sh`. El perfil `prod` (`application-prod.properties`) no arranca si falta algún secreto, y Swagger queda apagado salvo `SWAGGER_ENABLED=true`. Para HTTPS con dominio: `sudo apt install certbot python3-certbot-nginx && sudo certbot --nginx`.
+
 ## Endpoints y permisos
 
 | Método | Endpoint | Público | USER | ADMIN |
