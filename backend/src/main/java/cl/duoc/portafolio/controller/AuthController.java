@@ -8,6 +8,7 @@ import cl.duoc.portafolio.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -27,8 +28,9 @@ public class AuthController {
             description = "Prueba con admin/1234 (ADMIN) o user/1234 (USER). Copia el token y úsalo en el botón Authorize.")
     @ApiResponse(responseCode = "200", description = "Login correcto, devuelve el token")
     @ApiResponse(responseCode = "401", description = "Usuario o contraseña incorrectos")
-    public AuthResponse login(@Valid @RequestBody LoginRequest req) {
-        return service.login(req);
+    @ApiResponse(responseCode = "429", description = "Demasiados intentos fallidos: espera unos minutos")
+    public AuthResponse login(@Valid @RequestBody LoginRequest req, HttpServletRequest request) {
+        return service.login(req, request.getRemoteAddr());
     }
 
     @PostMapping("/register")
@@ -36,8 +38,9 @@ public class AuthController {
     @Operation(summary = "Registrar un usuario nuevo (siempre con rol USER)")
     @ApiResponse(responseCode = "201", description = "Usuario creado, devuelve el token")
     @ApiResponse(responseCode = "409", description = "El usuario ya existe")
-    public AuthResponse register(@Valid @RequestBody RegisterRequest req) {
-        return service.registrar(req);
+    @ApiResponse(responseCode = "429", description = "Demasiados registros desde la misma IP")
+    public AuthResponse register(@Valid @RequestBody RegisterRequest req, HttpServletRequest request) {
+        return service.registrar(req, request.getRemoteAddr());
     }
 
     @PostMapping("/refresh")

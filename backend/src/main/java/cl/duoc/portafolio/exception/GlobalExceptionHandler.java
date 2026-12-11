@@ -21,6 +21,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of("error", detalle));
     }
 
+    /** 429: demasiados intentos. Indica cuánto esperar con la cabecera Retry-After. */
+    @ExceptionHandler(DemasiadosIntentosException.class)
+    public ResponseEntity<Map<String, String>> demasiados(DemasiadosIntentosException ex) {
+        return ResponseEntity.status(ex.getStatusCode())
+                .header("Retry-After", String.valueOf(Math.max(1, ex.getSegundosEspera())))
+                .body(Map.of("error", String.valueOf(ex.getReason())));
+    }
+
     /** Errores lanzados por los services (404, 401, 409, 400...) */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> estado(ResponseStatusException ex) {

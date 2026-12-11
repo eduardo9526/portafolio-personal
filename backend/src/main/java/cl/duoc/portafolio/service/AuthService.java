@@ -8,6 +8,7 @@ import cl.duoc.portafolio.model.Rol;
 import cl.duoc.portafolio.model.Usuario;
 import cl.duoc.portafolio.repository.UsuarioRepository;
 import cl.duoc.portafolio.security.JwtService;
+import cl.duoc.portafolio.security.LimitadorIntentos;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,23 +25,38 @@ public class AuthService {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
+    private final LimitadorIntentos limitador;
 
-    public AuthService(UsuarioRepository usuarios, PasswordEncoder encoder, JwtService jwt) {
+    public AuthService(UsuarioRepository usuarios, PasswordEncoder encoder, JwtService jwt,
+                       LimitadorIntentos limitador) {
         this.usuarios = usuarios;
         this.encoder = encoder;
         this.jwt = jwt;
+        this.limitador = limitador;
     }
 
-    public AuthResponse login(LoginRequest req) {
-        Usuario u = usuarios.findByUsername(req.username().trim())
+    /**
+     * Protección contra fuerza bruta: tras varios fallos seguidos (por usuario o por IP)
+     * se responde 429 durante el bloqueo, sin siquiera revisar la contraseña.
+     */
+    public AuthResponse login(LoginRequest req, String ip) {
+        String username = req.username().trim();
+        limitador.verificarLogin(ip, username);
+        Usuario u = usuarios.findByUsername(username)
                 .filter(x -> encoder.matches(req.password(), x.getPassword()))
-                // mismo mensaje si falla el usuario o la clave: no revela qué usuarios existen
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos"));
+                .orElse(null);
+        if (u == null) {
+            limitador.falloLogin(ip, username);
+            // mismo mensaje si falla el usuario o la clave: no revela qué usuarios existen
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos");
+        }
+        limitador.exitoLogin(username);
         return respuesta(u);
     }
 
     /** Regla de negocio: todo usuario que se registra desde la web recibe el rol USER (nunca ADMIN). */
-    public AuthResponse registrar(RegisterRequest req) {
+    public AuthResponse registrar(RegisterRequest req, String ip) {
+        limitador.consumirRegistro(ip);
         String username = req.username().trim();
         if (usuarios.existsByUsername(username)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El usuario ya existe");

@@ -1,9 +1,11 @@
 package cl.duoc.portafolio.controller;
 
 import cl.duoc.portafolio.model.Mensaje;
+import cl.duoc.portafolio.security.LimitadorIntentos;
 import cl.duoc.portafolio.service.MensajeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -16,13 +18,18 @@ import java.util.List;
 @Tag(name = "4. Mensajes de contacto", description = "Enviar es público; 'mios' requiere sesión; listar/eliminar solo ADMIN")
 public class MensajeController {
     private final MensajeService service;
+    private final LimitadorIntentos limitador;
 
-    public MensajeController(MensajeService service) { this.service = service; }
+    public MensajeController(MensajeService service, LimitadorIntentos limitador) {
+        this.service = service;
+        this.limitador = limitador;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Enviar mensaje de contacto (público; si hay token se asocia al usuario)")
-    public Mensaje crear(@Valid @RequestBody Mensaje m, Principal principal) {
+    public Mensaje crear(@Valid @RequestBody Mensaje m, Principal principal, HttpServletRequest request) {
+        limitador.consumirMensaje(request.getRemoteAddr()); // anti-spam: máximo N mensajes por IP
         return service.crear(m, principal != null ? principal.getName() : null);
     }
 
