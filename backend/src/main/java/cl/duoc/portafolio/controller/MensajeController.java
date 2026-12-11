@@ -1,5 +1,6 @@
 package cl.duoc.portafolio.controller;
 
+import cl.duoc.portafolio.dto.MensajeRequest;
 import cl.duoc.portafolio.model.Mensaje;
 import cl.duoc.portafolio.security.LimitadorIntentos;
 import cl.duoc.portafolio.service.MensajeService;
@@ -28,7 +29,7 @@ public class MensajeController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Enviar mensaje de contacto (público; si hay token se asocia al usuario)")
-    public Mensaje crear(@Valid @RequestBody Mensaje m, Principal principal, HttpServletRequest request) {
+    public Mensaje crear(@Valid @RequestBody MensajeRequest m, Principal principal, HttpServletRequest request) {
         limitador.consumirMensaje(request.getRemoteAddr()); // anti-spam: máximo N mensajes por IP
         return service.crear(m, principal != null ? principal.getName() : null);
     }

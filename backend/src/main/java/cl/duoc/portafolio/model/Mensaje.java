@@ -27,6 +27,7 @@ public class Mensaje {
 
     @NotBlank(message = "el correo es obligatorio")
     @Email(message = "correo no válido")
+    @Size(max = 150)
     @Column(nullable = false, length = 150)
     private String correo;
 

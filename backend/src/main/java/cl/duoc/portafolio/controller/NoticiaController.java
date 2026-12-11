@@ -1,5 +1,6 @@
 package cl.duoc.portafolio.controller;
 
+import cl.duoc.portafolio.dto.NoticiaRequest;
 import cl.duoc.portafolio.model.Noticia;
 import cl.duoc.portafolio.service.NoticiaService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,13 +41,13 @@ public class NoticiaController {
     @Operation(summary = "Crear noticia (ADMIN)")
     @ApiResponse(responseCode = "401", description = "Sin token")
     @ApiResponse(responseCode = "403", description = "El rol no es ADMIN")
-    public Noticia crear(@Valid @RequestBody Noticia n, Principal principal) {
+    public Noticia crear(@Valid @RequestBody NoticiaRequest n, Principal principal) {
         return service.crear(n, principal.getName());
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar noticia (ADMIN)")
-    public Noticia actualizar(@PathVariable Long id, @Valid @RequestBody Noticia n) {
+    public Noticia actualizar(@PathVariable Long id, @Valid @RequestBody NoticiaRequest n) {
         return service.actualizar(id, n);
     }
 

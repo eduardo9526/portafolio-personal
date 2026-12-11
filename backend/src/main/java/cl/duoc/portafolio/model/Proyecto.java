@@ -1,5 +1,6 @@
 package cl.duoc.portafolio.model;
 
+import cl.duoc.portafolio.validation.UrlHttp;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -29,10 +30,12 @@ public class Proyecto {
     private List<String> tecnologias = new ArrayList<>();
 
     @Size(max = 1000)
+    @UrlHttp
     @Column(length = 1000)
     private String imagen;
 
     @Size(max = 1000)
+    @UrlHttp
     @Column(length = 1000)
     private String link;
 

@@ -1,5 +1,6 @@
 package cl.duoc.portafolio.service;
 
+import cl.duoc.portafolio.dto.NoticiaRequest;
 import cl.duoc.portafolio.model.Noticia;
 import cl.duoc.portafolio.repository.NoticiaRepository;
 import org.springframework.http.HttpStatus;
@@ -32,20 +33,25 @@ public class NoticiaService {
     }
 
     /** Reglas: el id lo genera la BD, la fecha la pone el servidor y el autor viene del token. */
-    public Noticia crear(Noticia n, String autor) {
-        n.setId(null);
+    public Noticia crear(NoticiaRequest datos, String autor) {
+        Noticia n = new Noticia();
+        copiar(datos, n);
         n.setFecha(LocalDate.now());
         n.setAutor(autor);
-        n.setCategoria(normalizarCategoria(n.getCategoria()));
         return repo.save(n);
     }
 
-    public Noticia actualizar(Long id, Noticia datos) {
+    public Noticia actualizar(Long id, NoticiaRequest datos) {
         Noticia n = obtener(id);
-        n.setTitulo(datos.getTitulo());
-        n.setContenido(datos.getContenido());
-        n.setCategoria(normalizarCategoria(datos.getCategoria()));
+        copiar(datos, n);
         return repo.save(n);
+    }
+
+    /** Solo se copian los campos editables (nunca id, fecha ni autor). */
+    private void copiar(NoticiaRequest datos, Noticia n) {
+        n.setTitulo(datos.titulo().trim());
+        n.setContenido(datos.contenido().trim());
+        n.setCategoria(normalizarCategoria(datos.categoria()));
     }
 
     public void eliminar(Long id) {

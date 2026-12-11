@@ -1,5 +1,6 @@
 package cl.duoc.portafolio.service;
 
+import cl.duoc.portafolio.dto.ProyectoRequest;
 import cl.duoc.portafolio.model.Proyecto;
 import cl.duoc.portafolio.repository.ProyectoRepository;
 import org.springframework.http.HttpStatus;
@@ -21,20 +22,29 @@ public class ProyectoService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado"));
     }
 
-    public Proyecto crear(Proyecto p) {
-        p.setId(null);
-        p.setTecnologias(limpiar(p.getTecnologias()));
+    public Proyecto crear(ProyectoRequest datos) {
+        Proyecto p = new Proyecto();
+        copiar(datos, p);
         return repo.save(p);
     }
 
-    public Proyecto actualizar(Long id, Proyecto datos) {
+    public Proyecto actualizar(Long id, ProyectoRequest datos) {
         Proyecto p = obtener(id);
-        p.setTitulo(datos.getTitulo());
-        p.setDescripcion(datos.getDescripcion());
-        p.setTecnologias(limpiar(datos.getTecnologias()));
-        p.setImagen(datos.getImagen());
-        p.setLink(datos.getLink());
+        copiar(datos, p);
         return repo.save(p);
+    }
+
+    /** Solo se copian los campos editables (nunca el id). URLs vacías se guardan como null. */
+    private void copiar(ProyectoRequest datos, Proyecto p) {
+        p.setTitulo(datos.titulo().trim());
+        p.setDescripcion(datos.descripcion() == null ? null : datos.descripcion().trim());
+        p.setTecnologias(limpiar(datos.tecnologias()));
+        p.setImagen(vacioANull(datos.imagen()));
+        p.setLink(vacioANull(datos.link()));
+    }
+
+    private static String vacioANull(String s) {
+        return (s == null || s.isBlank()) ? null : s.trim();
     }
 
     public void eliminar(Long id) { repo.delete(obtener(id)); }

@@ -1,5 +1,6 @@
 package cl.duoc.portafolio.service;
 
+import cl.duoc.portafolio.dto.MensajeRequest;
 import cl.duoc.portafolio.model.Mensaje;
 import cl.duoc.portafolio.repository.MensajeRepository;
 import cl.duoc.portafolio.repository.UsuarioRepository;
@@ -31,8 +32,11 @@ public class MensajeService {
      * Cualquiera puede escribir (público). Si viene con token válido,
      * el mensaje se asocia al usuario autenticado.
      */
-    public Mensaje crear(Mensaje m, String username) {
-        m.setId(null);
+    public Mensaje crear(MensajeRequest datos, String username) {
+        Mensaje m = new Mensaje();
+        m.setNombre(datos.nombre().trim());
+        m.setCorreo(datos.correo().trim());
+        m.setMensaje(datos.mensaje().trim());
         m.setFecha(LocalDate.now());
         m.setUsuario(username == null ? null : usuarios.findByUsername(username).orElse(null));
         return repo.save(m);

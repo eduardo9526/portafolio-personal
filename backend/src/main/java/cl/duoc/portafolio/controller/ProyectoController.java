@@ -1,5 +1,6 @@
 package cl.duoc.portafolio.controller;
 
+import cl.duoc.portafolio.dto.ProyectoRequest;
 import cl.duoc.portafolio.model.Proyecto;
 import cl.duoc.portafolio.service.ProyectoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,11 +30,11 @@ public class ProyectoController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Crear proyecto (ADMIN)")
-    public Proyecto crear(@Valid @RequestBody Proyecto p) { return service.crear(p); }
+    public Proyecto crear(@Valid @RequestBody ProyectoRequest p) { return service.crear(p); }
 
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar proyecto (ADMIN)")
-    public Proyecto actualizar(@PathVariable Long id, @Valid @RequestBody Proyecto p) {
+    public Proyecto actualizar(@PathVariable Long id, @Valid @RequestBody ProyectoRequest p) {
         return service.actualizar(id, p);
     }
 
